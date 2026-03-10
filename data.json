@@ -1,0 +1,29 @@
+{
+    "questions": [
+        {
+            "title": "Quem foi o primeiro homem criado por Deus?",
+            "options": ["Adão", "Noé", "Moisés", "Abraão"],
+            "answer": 0
+        },
+        {
+            "title": "Qual é o último livro do Novo Testamento?",
+            "options": ["Revelação", "Hebreus", "Tiago", "Judas"],
+            "answer": 0
+        },
+        {
+            "title": "Qual animal falou com Balaão?",
+            "options": ["Cavalo", "Burro", "Leão", "Águia"],
+            "answer": 1
+        },
+        {
+            "title": "Quantos dias Jesus ficou no deserto?",
+            "options": ["20", "30", "40", "50"],
+            "answer": 2
+        },
+        {
+            "title": "Quem traiu Jesus?",
+            "options": ["Pedro", "Judas", "Tiago", "João"],
+            "answer": 1
+        }
+    ]
+}
