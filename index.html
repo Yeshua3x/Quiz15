@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Bíblico</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #e0f7fa;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 600px; /* Largura máxima para telas grandes */
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        button {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background-color: #00796b;
+            color: white;
+            cursor: pointer;
+            margin: 10px 0;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #004d40;
+        }
+
+        #result {
+            margin-top: 20px;
+        }
+
+        #timer {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Quiz Bíblico</h1>
+        <div id="timer">Tempo Restante: <span id="time">30</span>s</div>
+        <div id="quiz"></div>
+        <button id="next-btn" style="display: none;">Próxima Pergunta</button>
+        <button id="restart-btn" style="display: none;" onclick="restartQuiz()">Reiniciar Quiz</button>
+        <div id="result"></div>
+    </div>
+
+    <audio id="correct-sound" src="correct.mp3"></audio>
+    <audio id="wrong-sound" src="wrong.mp3"></audio>
+    <audio id="background-music" src="background.mp3" loop></audio>
+    <button onclick="toggleMusic()">Toggle Música</button>
+
+    <script>
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let questions = [];
+        let wrongAnswers = [];
+        let timer;
+        let timeLeft = 30; // Tempo para cada pergunta
+
+        fetch('data.json')
+            .then(response => response.json())
+            .then(data => {
+                questions = data.questions;
+                displayQuestion();
+            });
+
+        function displayQuestion() {
+            const quizContainer = document.getElementById('quiz');
+            const question = questions[currentQuestionIndex];
+
+            timeLeft = 30; // Resetando o tempo ao mostrar nova pergunta
+            startTimer(); // Inicia o cronômetro
+
+            if (question) {
+                quizContainer.innerHTML = `
+                    <h2>${question.title}</h2>
+                    ${question.options.map((option, index) =>
+                        `<button class="option-btn" onclick="selectAnswer(${index})">${option}</button>`
+                    ).join('')}
+                `;
+                document.getElementById('next-btn').style.display = 'none';
+            } else {
+                showResult();
+            }
+        }
+
+        function startTimer() {
+            document.getElementById('time').textContent = timeLeft;
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('time').textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    wrongAnswers.push(questions[currentQuestionIndex]);
+                    currentQuestionIndex++;
+                    displayQuestion();
+                }
+            }, 1000);
+        }
+
+        function selectAnswer(index) {
+            const question = questions[currentQuestionIndex];
+            const correctSound = document.getElementById("correct-sound");
+            const wrongSound = document.getElementById("wrong-sound");
+            const buttons = document.querySelectorAll('.option-btn');
+
+            clearInterval(timer); // Para o cronômetro
+
+            if (question.answer === index) {
+                score++;
+                correctSound.play();
+                buttons[index].style.backgroundColor = 'green'; // Cor para acerto
+            } else {
+                wrongSound.play();
+                buttons[index].style.backgroundColor = 'red'; // Cor para erro
+                buttons[question.answer].style.backgroundColor = 'green'; // Mostrar a resposta correta
+                wrongAnswers.push({
+                    title: question.title,
+                    correctAnswer: question.options[question.answer]
+                });
+            }
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                displayQuestion();
+            }, 1000); // Espera 1 segundo para mostrar a próxima pergunta
+        }
+
+        function showResult() {
+            const quizContainer = document.getElementById('quiz');
+            const resultContainer = document.getElementById('result');
+
+            quizContainer.innerHTML = '';
+            resultContainer.innerHTML = `
+                Você acertou ${score} de ${questions.length} perguntas!<br>
+                ${wrongAnswers.length > 0 ? "Você errou as seguintes perguntas:" : ""}
+                <ul>
+                    ${wrongAnswers.map(q => `<li>${q.title} - Resposta correta: ${q.correctAnswer}</li>`).join('')}
+                </ul>
+            `;
+
+            if (score === questions.length) {
+                resultContainer.innerHTML += "<p>Parabéns! Você é um verdadeiro especialista!</p>";
+            } else if (score > questions.length / 2) {
+                resultContainer.innerHTML += "<p>Bom trabalho! Você está quase lá!</p>";
+            } else {
+                resultContainer.innerHTML += "<p>Continue praticando!</p>";
+            }
+
+            document.getElementById('restart-btn').style.display = 'block';
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            document.getElementById('result').innerHTML = '';
+            document.getElementById('restart-btn').style.display = 'none';
+            displayQuestion();
+        }
+
+        function toggleMusic() {
+            const music = document.getElementById('background-music');
+            if (music.paused) {
+                music.play();
+            } else {
+                music.pause();
+            }
+        }
+    </script>
+</body>
+</html>
